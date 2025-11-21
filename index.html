@@ -5,10 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>NYU Feed Carousel Study</title>
     
-    <!-- GA4 Tracking Scripts -->
-    <script src="js/ga-lite.js"></script>
-    <script src="js/ga-carousel.js"></script>
-
     <style>
         * {
             margin: 0;
@@ -132,8 +128,10 @@
         }
 
         .tap-to-start-overlay.hidden {
-            opacity: 0;
-            pointer-events: none;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            display: none !important;
+            visibility: hidden !important;
         }
 
         .tap-to-start-icon {
@@ -468,16 +466,6 @@
                     ← Return to Survey
                 </button>
                 
-                <!-- Tap to Start Overlay -->
-                <div class="tap-to-start-overlay" id="tap-to-start-overlay">
-                    <div class="tap-to-start-icon">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z"/>
-                        </svg>
-                    </div>
-                    <div class="tap-to-start-text">Tap to Start</div>
-                </div>
-                
                 <div class="feed-container">
                     <div class="ig-header">
                         <div class="ig-logo">Instagram</div>
@@ -680,21 +668,45 @@
         document.addEventListener('DOMContentLoaded', () => {
             // Return to Survey functionality
             const returnSurveyBtn = document.getElementById('return-survey-btn');
-            returnSurveyBtn.addEventListener('click', () => {
-                // Navigate back to the specific Qualtrics survey
-                window.location.href = 'https://gmu.az1.qualtrics.com/jfe/form/SV_eJcxun5CS6HHAVg';
-                // Attempt to close current tab/window after navigation
+            returnSurveyBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                const surveyUrl = 'https://gmu.az1.qualtrics.com/jfe/form/SV_eJcxun5CS6HHAVg';
+                
+                // Navigate to survey
+                // If this window was opened as a popup, it may close automatically
+                // Otherwise, it will navigate to the survey
+                window.location.href = surveyUrl;
+                
+                // Try to close the window (works if opened by JavaScript/popup)
+                // Note: Browsers block closing tabs that user opened directly
                 setTimeout(() => {
+                    try {
                     window.close();
+                    } catch (err) {
+                        // window.close() failed - that's okay, navigation will happen
+                    }
                 }, 100);
             });
             
             // Tap to Start functionality
             const tapToStartOverlay = document.getElementById('tap-to-start-overlay');
-            tapToStartOverlay.addEventListener('click', () => {
-                console.log('Tap to start clicked');
+            if (tapToStartOverlay) {
+                console.log('✅ [DEBUG] Setting up HTML tap-to-start click handler');
+                tapToStartOverlay.addEventListener('click', (e) => {
+                    console.log('👆 [DEBUG] HTML: Tap to start clicked');
+                    e.stopPropagation(); // Prevent event bubbling
                 tapToStartOverlay.classList.add('hidden');
-            });
+                    tapToStartOverlay.style.display = 'none';
+                    tapToStartOverlay.style.visibility = 'hidden';
+                    tapToStartOverlay.style.opacity = '0';
+                    tapToStartOverlay.style.pointerEvents = 'none';
+                    console.log('✅ [DEBUG] HTML: Overlay hidden');
+                });
+            } else {
+                console.warn('⚠️ [DEBUG] tap-to-start-overlay not found in HTML handler');
+            }
             
             // Initialize carousel swipe functionality
             initializeCarouselSwipe();
@@ -730,6 +742,33 @@
                 });
             });
         });
+    </script>
+    
+    <!-- MongoDB Tracking System - FEED CAROUSEL Only -->
+    <!-- Load at end of body so page renders first -->
+    <script>
+        // Only load scripts once, even if this HTML section appears multiple times
+        if (!window.MongoTrackerScriptsLoaded) {
+            window.MongoTrackerScriptsLoaded = true;
+            const baseScript = document.createElement('script');
+            baseScript.src = 'js/mongo-tracker-base.js';
+            
+            baseScript.onload = function() {
+                console.log('✅ [DEBUG] Base tracker script loaded');
+                // Initialize the base tracker with feed_carousel study type
+                if (window.MongoTracker && !window.MongoTracker.isInitialized) {
+                    console.log('🚀 [DEBUG] Initializing base tracker...');
+                    window.MongoTracker.initialize('feed_carousel');
+                }
+                
+                // Load carousel tracker after base is initialized
+                const carouselScript = document.createElement('script');
+                carouselScript.src = 'js/mongo-carousel-tracker.js';
+                document.body.appendChild(carouselScript);
+            };
+            
+            document.body.appendChild(baseScript);
+        }
     </script>
 </body>
 </html>

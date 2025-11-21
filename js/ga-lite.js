@@ -165,3 +165,45 @@
 
 
 
+    } else {
+        initializeGA().catch(() => {
+            // Fail silently if GA initialization fails
+        });
+    }
+    
+})();
+
+
+
+
+
+
+
+    } else {
+        initializeGA().catch(() => {
+            // Fail silently if GA initialization fails
+        });
+    }
+    
+})();
+
+
+
+
+
+
+
+    } else {
+        initializeGA().catch(() => {
+            // Fail silently if GA initialization fails
+        });
+    }
+    
+})();
+
+
+
+
+
+
+
