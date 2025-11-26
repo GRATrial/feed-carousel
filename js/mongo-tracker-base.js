@@ -63,56 +63,6 @@
         window.MongoTracker.participantId = 'unknown';
         return 'unknown';
     }
-            bodyExists: !!document.body,
-            bodyDisplay: document.body ? window.getComputedStyle(document.body).display : 'N/A',
-            bodyVisibility: document.body ? window.getComputedStyle(document.body).visibility : 'N/A',
-            mainContentExists: !!document.querySelector('.main-content'),
-            feedContainerExists: !!document.querySelector('.feed-container')
-        });
-        
-        // Don't hide tap-to-start overlay here - let it work naturally
-        // The overlay will be hidden when user clicks it
-        console.log('✅ [DEBUG] PID collected, overlay will remain visible until user taps');
-        
-        // Ensure page remains visible after prompt
-        console.log('🔧 [DEBUG] Ensuring page visibility after prompt...');
-        if (document.body) {
-            const beforeDisplay = window.getComputedStyle(document.body).display;
-            const beforeVisibility = window.getComputedStyle(document.body).visibility;
-            document.body.style.display = '';
-            document.body.style.visibility = 'visible';
-            document.body.style.opacity = '1';
-            console.log('🔧 [DEBUG] Body styles updated:', {
-                before: { display: beforeDisplay, visibility: beforeVisibility },
-                after: { display: window.getComputedStyle(document.body).display, visibility: window.getComputedStyle(document.body).visibility }
-            });
-        }
-        
-        // Ensure main content is visible
-        const mainContent = document.querySelector('.main-content') || document.querySelector('.feed-container');
-        if (mainContent) {
-            const beforeDisplay = window.getComputedStyle(mainContent).display;
-            const beforeVisibility = window.getComputedStyle(mainContent).visibility;
-            mainContent.style.display = '';
-            mainContent.style.visibility = 'visible';
-            console.log('🔧 [DEBUG] Main content styles updated:', {
-                element: mainContent.className,
-                before: { display: beforeDisplay, visibility: beforeVisibility },
-                after: { display: window.getComputedStyle(mainContent).display, visibility: window.getComputedStyle(mainContent).visibility }
-            });
-        } else {
-            console.log('⚠️ [DEBUG] Main content element not found!');
-        }
-        
-        // Force a reflow to ensure styles are applied
-        if (document.body) {
-            document.body.offsetHeight; // Force reflow
-            console.log('🔄 [DEBUG] Forced reflow');
-        }
-        
-        // Don't store in localStorage - each session should be independent
-        return prolificId;
-    }
     
     /**
      * Generate session ID
